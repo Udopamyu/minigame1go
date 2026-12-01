@@ -310,7 +310,7 @@ def main():
                             # Timeout runs are incomplete and never receive free SP.
                             page.reload(wait_until="domcontentloaded")
                             page.wait_for_function("()=>!!window.__roboQA")
-                    results.append(run_attempt(page,i,max_seconds=410 if i==2 else 90))
+                    results.append(run_attempt(page,i,max_seconds=410 if i==2 else 120))
                 context.close()
             finally: browser.close()
     finally:
