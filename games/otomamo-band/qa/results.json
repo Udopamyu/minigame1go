@@ -1,0 +1,91 @@
+{
+ "date": "2026-12-08 22:03",
+ "ok": true,
+ "checks": [
+  {
+   "check": "title loads",
+   "ok": true,
+   "detail": "0.7s"
+  },
+  {
+   "check": "only stage 1 open on a new save",
+   "ok": true,
+   "detail": "[False, True, True, True, True, True]"
+  },
+  {
+   "check": "tutorial opens on the first start",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "tutorial has 3 pages and then starts stage 1",
+   "ok": true,
+   "detail": "敵がやってくる！ / キャラを置いて、たおそう / となりに置くとシナジー！"
+  },
+  {
+   "check": "card tap shows the description before placing",
+   "ok": true,
+   "detail": "星をすばやく連打。Lv3で2体同時"
+  },
+  {
+   "check": "adjacent drums+bass = rhythm, only for those two",
+   "ok": true,
+   "detail": "{\"a\": [\"rhythm\"], \"n\": 2}"
+  },
+  {
+   "check": "でかスライム splits into slimes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "バリアクラゲ shield takes hits",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "ミュートン mutes nearby girls",
+   "ok": true,
+   "detail": "1 muted"
+  },
+  {
+   "check": "new enemies are recorded for the picture book",
+   "ok": true,
+   "detail": "bigslime,jelly,slime,muton"
+  },
+  {
+   "check": "stage 1 can be cleared",
+   "ok": true,
+   "detail": "{\"won\": true, \"lives\": 20, \"wave\": 12}"
+  },
+  {
+   "check": "clearing stage 1 shows the unlock message",
+   "ok": true,
+   "detail": "ステージ2「こおりの小道」が遊べるようになったよ！"
+  },
+  {
+   "check": "stage 2 is open after the clear",
+   "ok": true,
+   "detail": "[False, False, True, True, True, True]"
+  },
+  {
+   "check": "picture book lists the enemies met",
+   "ok": true,
+   "detail": "8/8"
+  },
+  {
+   "check": "every stage starts and runs a wave",
+   "ok": true,
+   "detail": "[{\"s\": 1, \"towers\": 6, \"beat\": 42.7, \"kills\": 6, \"over\": false}, {\"s\": 2, \"towers\": 6, \"beat\": 36, \"kills\": 6, \"over\": false}, {\"s\": 3, \"towers\": 6, \"beat\": 41.3, \"kills\": 6, \"over\": false}, {\"s\": 4, \"towers\": 6, \"beat\": 37.3, \"kills\": 6, \"over\": false}, {\"s\": 5, \"towers\": 6, \"beat\": 48, \"kills\": 6, \"over\": false}, {\"s\": 6, \"towers\": 6, \"beat\": 45.3, \"kills\": 6, \"over\": false}]"
+  },
+  {
+   "check": "no page errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "not_covered": [
+  "listening to the music",
+  "real phones and touch",
+  "human difficulty"
+ ]
+}
