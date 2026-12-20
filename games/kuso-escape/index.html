@@ -1833,7 +1833,8 @@ function setSeg(id) {
 }
 function prompt(t, x) { $("pt").textContent = t || ""; $("px").textContent = x || ""; }
 function ch(label, desc, a, v, on = true, cls = "") {
-  return `<button class="ch ${cls}" data-a="${a}" data-v="${esc(v)}"${on ? "" : " disabled"}><b>${esc(label)}</b>${desc ? `<small>${esc(desc)}</small>` : ""}</button>`;
+  const badge = a === "spot" ? `<span class="spotno" aria-hidden="true">${Number(v) + 1}</span>` : "";
+  return `<button class="ch ${cls}" data-a="${a}" data-v="${esc(v)}"${on ? "" : " disabled"}><b>${badge}${esc(label)}</b>${desc ? `<small>${esc(desc)}</small>` : ""}</button>`;
 }
 function choices(html) { $("choices").innerHTML = html || ""; }
 function feed() { $("feed").innerHTML = recent.slice(-3).reverse().map(([t, c]) => `<p class="${c}">${esc(t).replace(/\n/g, "<br>")}</p>`).join("") || `<p class="dim">…</p>`; }
@@ -2297,7 +2298,7 @@ function renderExplore() {
     return `<button class="spot" data-a="spot" data-v="${i}" data-num="${i + 1}" style="left:${x / 7.6}%;top:${y / 3.3}%;width:${w / 7.6}%;height:${hh / 3.3}%" aria-label="${esc(h.name)}"><span>${esc(h.name)}</span></button>`; }).join("");
   const risk = ex.screen === "floor" ? "見つかると減給。" : ex.screen === "office" ? "ここで見つかる危険は高い。" : "";
   prompt(`探索：${sc.name}`, `調べられるのはあと${ex.left}回。絵の中の場所をタッチする。${risk}`);
-  choices(hs.map((h, i) => ch(`<span class="spotno" aria-hidden="true">${i + 1}</span>${esc(h.name)}`, "", "spot", i)).join("") + ch("切り上げる", "", "exEnd", ""));
+  choices(hs.map((h, i) => ch(h.name, "", "spot", i)).join("") + ch("切り上げる", "", "exEnd", ""));
 }
 function spotPop(pose, rect) {
   const el = document.createElement("div");
