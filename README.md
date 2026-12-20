@@ -41,6 +41,12 @@ python scripts/pipeline.py --game tap-spark
 - [おとまもバンド！](games/otomamo-band/index.html) — 10人のガールズバンドを置くと曲のパートが増え、その音で敵を追い返すタワーディフェンス。公開URL：https://udopamyu.github.io/minigame1go/games/otomamo-band/
 - [仕様](specs/otomamo-band.md) ／ [遊び方と構成](games/otomamo-band/README.md)
 
+## このクソったれな人生からの脱出
+
+[ブラウザで遊ぶ](https://udopamyu.github.io/minigame1go/games/kuso-escape/) ／ [遊び方と仕様](specs/kuso-escape.md)
+
+工場勤務の灰刷まわり、29歳。月曜の朝に平日の予定を立て、土曜の昼からは自分の時間をどう使うか決める。182日間の生活シミュレーション。結末は35通り。
+
 ## 公開準備中の作品
 
 - [#003 ロボ・サルベージ（公開候補）](games/robo-salvage/index.html) — ロボットの装備を奪って戦うローグライト。現時点では開発ブランチのため未公開。
