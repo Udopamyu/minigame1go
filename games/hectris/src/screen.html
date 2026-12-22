@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#060912">
+<meta name="description" content="ヘクトリス。7マスの全108種類で遊ぶ落ちものパズル。自動落下のシンプルモードと、じっくり考える野心的モード。">
+<title>ヘクトリス | HECTRIS</title>
+<link rel="icon" href="data:,">
+<style>/*INLINE_CSS*/</style>
+</head>
+<body>
+<main id="root">
+  <canvas id="space" aria-hidden="true"></canvas>
+  <div id="shell">
+    <section id="home" aria-label="タイトル画面">
+      <div class="topTools">
+        <button data-act="catalog" data-icon="book" aria-label="レリック図鑑"></button>
+        <button data-act="audio" data-icon="sound" aria-label="音を消す"></button>
+        <button data-act="help" data-icon="help" aria-label="遊び方"></button>
+      </div>
+      <div class="hero">
+        <h1 aria-label="HECTRIS ヘクトリス">
+          <svg class="logo" viewBox="0 0 706 114" aria-hidden="true">
+          <defs>
+            <linearGradient id="alloy" x1="0" y1="0" x2="0" y2="1">
+              <stop stop-color="#ffffff"/><stop offset=".57" stop-color="#f4f9ff"/><stop offset="1" stop-color="#c4d9ee"/>
+            </linearGradient>
+            <linearGradient id="cyan" x1="0" y1="0" x2="0.3" y2="1">
+              <stop stop-color="#a0ffff"/><stop offset="1" stop-color="#27e6ff"/>
+            </linearGradient>
+          </defs>
+          <g transform="translate(23 2) skewX(-11)" fill="url(#alloy)" fill-rule="evenodd">
+            <path d="M0 0H26V43H72V0H98V110H72V67H26V110H0Z"/>
+            <path fill="url(#cyan)" d="M113 0H209L196 23H113ZM113 43H194L182 66H113ZM113 87H209L196 110H113Z"/>
+            <path d="M238 0H319L306 24H248L242 30V80L248 86H319L306 110H236L216 90V21Z"/>
+            <path d="M331 0H430V24H393V110H367V24H318Z"/>
+            <path d="M442 0H522L542 20V54L526 70H517L546 110H515L488 72H468V110H442ZM468 23V50H511L516 45V28L511 23Z"/>
+            <path d="M556 0H582V110H556Z"/>
+            <path d="M614 0H684L671 23H625L621 27V39L625 43H668L684 59V91L665 110H591L604 87H654L659 82V70L655 66H611L596 51V18Z"/>
+          </g></svg>
+          <span class="jp"><i></i>ヘクトリス<i></i></span>
+        </h1>
+        <div class="modes">
+          <button data-act="simple" class="mode simple"><span data-icon="timer"></span><span><b>シンプルモード</b><small>自動落下でスコアアタック</small></span></button>
+          <button data-act="rogue" class="mode rogue"><span data-icon="gem"></span><span><b>野心的モード</b><small>時間制限なしのミッション</small></span></button>
+        </div>
+        <button id="continue" class="continue" data-act="continue" hidden></button>
+      </div>
+    </section>
+    <section id="game" hidden aria-label="ゲーム画面">
+      <div class="layout">
+<div class="rail first">        <div class="readout" id="readout"></div>
+        <div class="panel stock"><div class="caption"><span data-icon="swap"></span></div><div id="held"></div></div>
+</div><div class="rail second">        <div class="tools">
+          <button data-act="shop" class="gameShop" aria-label="ショップを開く"></button>
+          <button data-act="pause" data-icon="pause" aria-label="一時停止"></button>
+        </div>
+        <div class="panel next"><div class="caption"><span data-icon="next"></span></div><div id="queue"></div></div>
+        <div id="aux"></div>
+</div>        <div id="field">
+          <div id="rim">
+            <canvas id="board" role="img" aria-label="横12マス、縦20マスの盤面"></canvas>
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div id="intro" hidden></div>
+          <div id="burst" hidden></div>
+          <div id="notice" hidden></div>
+        </div>
+        <div class="pad">
+          <button data-act="left" class="key" data-icon="left" aria-label="左に移動"></button>
+          <button data-act="right" class="key" data-icon="right" aria-label="右に移動"></button>
+          <button data-act="flip" class="key" data-icon="flip" aria-label="裏返す"></button>
+          <button data-act="turn" class="key" data-icon="rotate" aria-label="回転"></button>
+          <button data-act="drop" class="key mainKey" data-icon="drop" aria-label="設置"></button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div id="shade" hidden>
+    <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"></section>
+  </div>
+  <div class="sr" aria-live="polite" id="live"></div>
+</main>
+<script>/*INLINE_JS*/</script>
+</body></html>

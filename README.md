@@ -49,5 +49,6 @@ python scripts/pipeline.py --game tap-spark
 
 ## 公開準備中の作品
 
+- [ヘクトリス](games/hectris/index.html) — 7マスのピース108種の落ちものパズル。開発中・未公開。[遊び方と仕様](games/hectris/README.md)
 - [#003 ロボ・サルベージ（公開候補）](games/robo-salvage/index.html) — ロボットの装備を奪って戦うローグライト。現時点では開発ブランチのため未公開。
 - [公開チェックリスト](docs/robo-salvage-release-checklist.md) ／ [試遊と操作説明](games/robo-salvage/README.md)
