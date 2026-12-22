@@ -3,11 +3,17 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const fmt=n=>Math.round(n).toLocaleString('en-US');
 const homeScreen=$('#home'),playScreen=$('#game'),root=$('#root'),field=$('#field'),board=$('#board'),sheet=$('#sheet'),shade=$('#shade');
 const sky=scene($('#space'));
-const storePrefix='hectris.2.';
+const storePrefix='heptris.2.';
 const mem={
   get(k,def=null){try{return JSON.parse(localStorage.getItem(storePrefix+k))??def}catch{return def}},
   set(k,v){try{if(v==null)localStorage.removeItem(storePrefix+k);else localStorage.setItem(storePrefix+k,JSON.stringify(v));return true}catch{return false}}
 };
+// Carry over saves made under the game's former name (renamed 2026-12-22, before release).
+try{for(const k of ['audio','run','bestsimple','bestrogue']){
+  const old='hectris.2.'+k,v=localStorage.getItem(old);if(v===null)continue;
+  if(localStorage.getItem(storePrefix+k)===null)localStorage.setItem(storePrefix+k,v);
+  localStorage.removeItem(old);
+}}catch{}
 let audioOn=mem.get('audio',true),ac,bus;
 function audioStart(){
   if(!audioOn)return;

@@ -160,8 +160,8 @@ test('random play, preview stability and conservation of cells',()=>{
  console.log('Random placements',count)
 });
 test('offline bundle is self contained and parses',()=>{
- const html=readFileSync('index.html','utf8');assert.ok(html.includes('ヘクトリス'));
- assert.doesNotMatch(html,/((src|href)="(?!data:)|url\(['"]?\.\/|オクトリス|海底|OCTRIS)/);
+ const html=readFileSync('index.html','utf8');assert.ok(html.includes('ヘプトリス'));
+ assert.doesNotMatch(html,/((src|href)="(?!data:)|url\(['"]?\.\/|オクトリス|海底|OCTRIS|ヘクトリス|HECTRIS)/);
  new Script(html.match(/<script>([\s\S]*?)<\/script>/)[1]);
 });
 test('mirror counts flips relative to the displayed piece, including stock',()=>{

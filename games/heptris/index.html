@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#060912">
-<meta name="description" content="ヘクトリス。7マスの全108種類で遊ぶ落ちものパズル。自動落下のシンプルモードと、じっくり考える野心的モード。">
-<title>ヘクトリス | HECTRIS</title>
+<meta name="description" content="ヘプトリス。7マスの全108種類で遊ぶ落ちものパズル。自動落下のシンプルモードと、じっくり考える野心的モード。">
+<title>ヘプトリス | HEPTRIS</title>
 <link rel="icon" href="data:,">
 <style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{color-scheme:dark;--a:#59e9ff;--v:#bd9bff;--sub:#a9bbd1;--bg:#080e19;--line:#2a394f;--num:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
@@ -336,7 +336,7 @@ td:first-child,th:first-child{text-align:left}
         <button data-act="help" data-icon="help" aria-label="遊び方"></button>
       </div>
       <div class="hero">
-        <h1 aria-label="HECTRIS ヘクトリス">
+        <h1 aria-label="HEPTRIS ヘプトリス">
           <svg class="logo" viewBox="0 0 706 114" aria-hidden="true">
           <defs>
             <linearGradient id="alloy" x1="0" y1="0" x2="0" y2="1">
@@ -349,13 +349,13 @@ td:first-child,th:first-child{text-align:left}
           <g transform="translate(23 2) skewX(-11)" fill="url(#alloy)" fill-rule="evenodd">
             <path d="M0 0H26V43H72V0H98V110H72V67H26V110H0Z"/>
             <path fill="url(#cyan)" d="M113 0H209L196 23H113ZM113 43H194L182 66H113ZM113 87H209L196 110H113Z"/>
-            <path d="M238 0H319L306 24H248L242 30V80L248 86H319L306 110H236L216 90V21Z"/>
+            <path d="M221 0H292L312 20V54L296 70H247V110H221ZM247 23V47H281L286 42V28L281 23Z"/>
             <path d="M331 0H430V24H393V110H367V24H318Z"/>
             <path d="M442 0H522L542 20V54L526 70H517L546 110H515L488 72H468V110H442ZM468 23V50H511L516 45V28L511 23Z"/>
             <path d="M556 0H582V110H556Z"/>
             <path d="M614 0H684L671 23H625L621 27V39L625 43H668L684 59V91L665 110H591L604 87H654L659 82V70L655 66H611L596 51V18Z"/>
           </g></svg>
-          <span class="jp"><i></i>ヘクトリス<i></i></span>
+          <span class="jp"><i></i>ヘプトリス<i></i></span>
         </h1>
         <div class="modes">
           <button data-act="simple" class="mode simple"><span data-icon="timer"></span><span><b>シンプルモード</b><small>自動落下でスコアアタック</small></span></button>
@@ -1033,11 +1033,17 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const fmt=n=>Math.round(n).toLocaleString('en-US');
 const homeScreen=$('#home'),playScreen=$('#game'),root=$('#root'),field=$('#field'),board=$('#board'),sheet=$('#sheet'),shade=$('#shade');
 const sky=scene($('#space'));
-const storePrefix='hectris.2.';
+const storePrefix='heptris.2.';
 const mem={
   get(k,def=null){try{return JSON.parse(localStorage.getItem(storePrefix+k))??def}catch{return def}},
   set(k,v){try{if(v==null)localStorage.removeItem(storePrefix+k);else localStorage.setItem(storePrefix+k,JSON.stringify(v));return true}catch{return false}}
 };
+// Carry over saves made under the game's former name (renamed 2026-12-22, before release).
+try{for(const k of ['audio','run','bestsimple','bestrogue']){
+  const old='hectris.2.'+k,v=localStorage.getItem(old);if(v===null)continue;
+  if(localStorage.getItem(storePrefix+k)===null)localStorage.setItem(storePrefix+k,v);
+  localStorage.removeItem(old);
+}}catch{}
 let audioOn=mem.get('audio',true),ac,bus;
 function audioStart(){
   if(!audioOn)return;
