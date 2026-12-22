@@ -47,6 +47,12 @@ python scripts/pipeline.py --game tap-spark
 
 工場勤務の灰刷まわり、29歳。月曜の朝に平日の予定を立て、土曜の昼からは自分の時間をどう使うか決める。182日間の生活シミュレーション。結末は35通り。
 
+## ヘプトリス
+
+[ブラウザで遊ぶ](https://udopamyu.github.io/minigame1go/games/heptris/) ／ [遊び方と仕様](games/heptris/README.md)
+
+7マスのピース108種で遊ぶ落ちものパズル。自動落下のシンプルモードと、レリックやアイテムを集めてミッションに挑む野心的モード。
+
 ## 公開準備中の作品
 
 - [#003 ロボ・サルベージ（公開候補）](games/robo-salvage/index.html) — ロボットの装備を奪って戦うローグライト。現時点では開発ブランチのため未公開。
