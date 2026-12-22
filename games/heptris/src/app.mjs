@@ -36,7 +36,7 @@ function audioBtn(){
 const icoFill=()=>$$('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
 icoFill();audioBtn();
 let game=null,saved=mem.get('run'),paused=false,pages=[],aim=null,hoverCell=null,gesture=null,soft=false;
-let sequence=[],elapsed=0,noticeId,burstId,beatTime=0,beat=0,lastHUD='',lastNow=0,dirty=true,autoSave=true;
+let sequence=[],elapsed=0,noticeId,burstId,lastHUD='',lastNow=0,dirty=true,autoSave=true;
 const pressed=new Map();
 let ctx,unit;
 function playing(){return game?.playing&&!paused&&!sequence.length}
@@ -64,14 +64,14 @@ function hideSheets(){
 }
 function showHome(){
   if(game)save();
-  endIntro(true);game=null;aim=null;sequence=[];resetInput();hideSheets();homeContinue();
+  resetMusic();endIntro(true);game=null;aim=null;sequence=[];resetInput();hideSheets();homeContinue();
   homeScreen.hidden=false;playScreen.hidden=true;sky.resize();sky.paint(performance.now(),true);
 }
 function start(mode){
   if(mode==='restore'){
     try{game=Game.restore(saved)}catch{saved=null;mem.set('run',null);game=new Game('rogue')}
   }else game=new Game(mode);
-  hideSheets();resetInput();aim=null;hoverCell=null;sequence=[];beat=0;beatTime=800;
+  hideSheets();resetInput();aim=null;hoverCell=null;sequence=[];resetMusic();
   homeScreen.hidden=true;playScreen.hidden=false;playScreen.classList.toggle('rogue',game.rogue);
   $('#notice').hidden=true;$('#burst').hidden=true;$('.gameShop').hidden=!game.rogue;
   sky.paint(performance.now(),false);refresh();resizeBoard();save();riff([220,330,440,660]);
@@ -104,14 +104,14 @@ function popScore(f){
   b.hidden=false;burstId=setTimeout(()=>b.hidden=true,770);
   $('#live').textContent=b.textContent;
 }
-function music(dt){
-  if(!audioOn||!ac)return;beatTime-=dt;if(beatTime>0)return;
-  const root=[41.203,49,36.708,55][Math.floor(beat/8)%4];
-  const s=[0,7,12,15,19,15,12,7,0,7,12,16,19,16,12,7][beat%16];
-  if(beat%4===0)note(root*2,.56,.18,0,0,'triangle');
-  if(beat%4!==3)note(root*4*Math.pow(2,s/12),.36,.047);
-  if(!game.rogue&&beat%4===0)note(110,.17,.23,38);
-  beat=(beat+1)%32;beatTime=game.rogue?280:174;
+let bgm=null;
+function resetMusic(){
+  bgm?.pause();bgm=null;
+}
+function music(){
+  if(!audioOn||!ac||ac.state!=='running'||document.hidden)return;
+  bgm??=heptrisPlayer(ac,bus,game.rogue);
+  bgm.play();
 }
 function mini(p){
   const sh=geometry(p),cell=24;
@@ -237,7 +237,7 @@ function frame(now){
   if(!paused){
     if(!game){sky.paint(now,true)}
     else{
-      music(dt);
+      music();
       if(sequence.length){
         elapsed+=dt;
         if(elapsed>=(reduce?36:sequence[0].ms)){
@@ -278,7 +278,7 @@ function cardspec(id,{color,act,data='',extra='',disabled=false,cls='',uses=0}={
 }
 function page(title,body,symbol='gem',options={}){
   const {wide=false,close=true,side=''}=options;
-  resetInput();paused=true;shade.hidden=false;$('#shell').inert=true;
+  bgm?.pause();resetInput();paused=true;shade.hidden=false;$('#shell').inert=true;
   sheet.className=wide?'wide':'';
   sheet.innerHTML=`<div class="barHead"><h2 id="dialogTitle">${icon(symbol)}${title}</h2>${side}${close?iconButton('back','close','閉じる'):''}</div><div class="sheetBody">${body}</div>`;
   sheet.querySelector('.sheetBody').scrollTop=0;
@@ -310,7 +310,8 @@ function renderPage(){
       <p><strong>シンプル</strong> では自動で落下。8列ごとに加速します。<strong>野心的</strong> では設置するまで落ちません。</p>`;
       const rows=[['swap','ストックと交換','1 / 2 / 3'],['left','左右にスライド','← →'],['rotate','タップで回転','↑ / X・Z'],['flip','裏返す','F'],['drop','下フリックで設置','Space'],['pause','一時停止','P / Esc']];
       body+=rows.map(([i,n,k])=>`<div class="kbdline">${icon(i)}<span>${n}</span><kbd>${k}</kbd></div>`).join('');
-      body+=`<p>ストックは各手に1回、好きな枠と交換できます。↓ で1マス下へ移動。野心的モードでは、盤面を上にゆっくりドラッグするか W で上に戻せます。上フリックでも裏返せます。新しいピースが出せなくなると終了。</p>`;
+      body+=`<p>ストックは各手に1回、好きな枠と交換できます。↓ で1マス下へ移動。野心的モードでは、盤面を上にゆっくりドラッグするか W で上に戻せます。上フリックでも裏返せます。新しいピースが出せなくなると終了。</p>
+      <p>BGM「夜の等高線」はモードごとにアレンジが変わります。スピーカーボタンか M で、BGMと効果音をまとめて切り替えられます。</p>`;
     }else if(active===1){
       body+=`<h3>8手以内に1,000点</h3><p>得点目標に達するごとに、ランダムなレリック3候補のうち1つを獲得。ミッション得点と手数がリセットされ、盤面・ストック・所持品・コインは引き継ぎます。手数を使い切ると終了です。</p>
       <p>獲得したレリックは常時有効。${baseRelics}枠が埋まると新しいものと交換します。色の効果は入手時に選択。色の抽選は赤・青・緑・黄の重みをもとに計算します。</p>
@@ -459,6 +460,7 @@ function action(act,i=0){
   if(aim&&['pause','shop','bag','owned'].includes(act))cancelAim();
   if(act==='audio'){
     audioOn=!audioOn;mem.set('audio',audioOn);audioStart();audioBtn();
+    if(!audioOn)bgm?.pause();
     if(bus)bus.gain.setTargetAtTime(audioOn ? .2 : 0,ac.currentTime,.02);
     if(audioOn)riff([440,660]);return;
   }
@@ -623,12 +625,12 @@ window.addEventListener('keyup',e=>{
   pressed.delete(e.code);if(keys[e.code]==='soft')soft=false;if(game?.rogue&&!paused)save();
 });
 function background(){
-  resetInput();if(!game)return;save();
+  bgm?.pause();resetInput();if(!game)return;save();
   if(!paused&&game.state==='play'){if(aim)cancelAim();action('pause')}
 }
 window.addEventListener('blur',background);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)background()});
-window.addEventListener('pagehide',()=>save());
+window.addEventListener('pagehide',()=>{bgm?.pause();save()});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('#root'))e.preventDefault()});
 function sizeAll(){sky.resize();sky.paint(performance.now(),!game);resizeBoard();if(game)gridDraw()}
 new ResizeObserver(sizeAll).observe($('#shell'));

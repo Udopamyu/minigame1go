@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Script} from 'node:vm';
 import {Game,points} from '../src/engine.mjs';
+import {heptrisMusic,heptrisPlayer} from '../src/music.mjs';
 import {H,W,library,canonical,beamID,blank,transform,geometry,linePoints,chainFactor,holes} from '../src/shapes.mjs';
 import {relics,prices,items,goal} from '../src/catalog.mjs';
 function rand(seed=1){return ()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}}
@@ -241,4 +242,91 @@ test('cement pours into one closed space from the bottom, five cells or ten with
  const b=setup();b.equip('mixer');b.use(0,{x:1,y:19});assert.equal(empty(b),2);assert.ok(b.grid[17][1]&&b.grid[17][2]);assert.equal(b.grid[19][8],0);
  const c=setup();c.use(0,{x:8,y:19});assert.ok(c.grid[19][8]);assert.equal(empty(c),12);
  const d=game();d.goal=1e9;row(d,19);d.grid[19].fill(0,3,7);d.grid[18].fill(2,2,8);d.addItem('cement');d.use(0,{x:3,y:19});assert.equal(d.lines,1);assert.equal(d.chain,1);
+});
+
+test('each arrangement renders its 48 bars in stereo and loops at the sample boundary',()=>{
+  for(const quiet of [false,true]){
+    const rate=44100,track=heptrisMusic(quiet,rate);
+    assert.equal(track.bpm,quiet?100:120);
+    assert.equal(track.beats,48*4);
+    const beats=track.beats*4;
+    let count=0,peak=0,stereo=0,left=0,right=0;
+    for(let i=0;i<=beats;i++){
+      const [l,r]=track.render();
+      assert.equal(l.length,r.length);
+      if(i===beats){
+        assert.equal(count,(quiet?1152:960)*rate/10);
+        assert.ok(Math.abs(l[0]-left)<.015&&Math.abs(r[0]-right)<.015,'loop pop');
+      }
+      let energy=0;
+      for(let j=0;j<l.length;j++){
+        energy+=l[j]*l[j]+r[j]*r[j];
+        stereo+=Math.abs(l[j]-r[j]);
+        peak=Math.max(peak,Math.abs(l[j]),Math.abs(r[j]));
+      }
+      assert.ok(Number.isFinite(energy)&&energy>.00001*l.length,'silent or invalid audio');
+      count+=l.length;left=l.at(-1);right=r.at(-1);
+      if(i%4===3)assert.equal(count,(i+1)*track.beatSize/4);
+    }
+    assert.ok(peak<1&&peak>.35);assert.ok(stereo/count>.01);
+  }
+});
+test('instrument noise is repeatable and independent of the puzzle random stream',()=>{
+  const a=heptrisMusic(false,48000),b=heptrisMusic(false,48000),c=heptrisMusic(true,48000);
+  const first=a.render();
+  assert.deepEqual(b.render(),first);
+  assert.notDeepEqual(c.render()[0].slice(0,2000),first[0].slice(0,2000));
+  assert.equal(first[0].length,6000);
+});
+function audioTestClock(){
+  const events=[],noop=()=>{};
+  return {
+    events,state:'running',currentTime:0,sampleRate:48000,
+    createGain:()=>({connect:noop,gain:{setValueAtTime:noop,linearRampToValueAtTime:noop,
+      setTargetAtTime:noop,cancelScheduledValues:noop}}),
+    createBuffer(channels,n,sr){
+      const arrays=Array.from({length:channels},()=>new Float32Array(n));
+      return {duration:n/sr,getChannelData:i=>arrays[i]};
+    },
+    createBufferSource(){
+      return {connect:noop,disconnect:noop,start(when,offset){events.push(this);this.when=when;this.offset=offset},
+        stop(when){this.stopped=when}};
+    }
+  };
+}
+test('music plays without animation frames, pauses and resumes at the same sample',()=>{
+  const ctx=audioTestClock();
+  let job=null;
+  const clock={
+    setTimeout(fn,ms){assert.equal(job,null);job={fn,at:ctx.currentTime+ms/1000};return job},
+    clearTimeout(arg){assert.equal(arg,job);job=null}
+  };
+  function run(seconds){
+    const end=ctx.currentTime+seconds;
+    while(job&&job.at<=end){
+      const {at,fn}=job;job=null;
+      ctx.currentTime=Math.max(ctx.currentTime,at);fn();
+    }
+    ctx.currentTime=end;
+  }
+  const player=heptrisPlayer(ctx,{},false,clock);
+  ctx.state='suspended';player.play();run(.5);assert.equal(ctx.events.length,0);
+  ctx.state='running';run(1.38);
+  ctx.currentTime+=.39; // below the look-ahead, should not drop a beat
+  player.play();run(1);
+  const old=ctx.events.slice();
+  assert.ok(old.length>=16);
+  for(let i=1;i<old.length;i++)assert.ok(Math.abs(old[i].when-old[i-1].when-.125)<1e-8);
+  const here=old.findLast(s=>s.when<=ctx.currentTime),elapsed=ctx.currentTime-here.when;
+  player.pause();player.pause();assert.equal(job,null);
+  assert.ok(old.filter(s=>s.when>=here.when).every(s=>s.stopped<=ctx.currentTime+.04));
+  run(31);player.play();
+  const resumed=ctx.events[old.length];
+  assert.equal(resumed.buffer,here.buffer);
+  assert.ok(Math.abs(resumed.offset-elapsed)<1e-8);
+  assert.ok(resumed.when>=ctx.currentTime);
+  run(1);const n=ctx.events.length;
+  ctx.currentTime+=5;run(.001);
+  assert.equal(ctx.events.length,n+1);assert.ok(ctx.events.at(-1).when>=ctx.currentTime);
+  player.pause();assert.equal(job,null);
 });
