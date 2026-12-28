@@ -1,0 +1,20 @@
+# クソったれな人生からの脱出：目標を選んで1週目を始め、再読み込みして続きから遊べるか
+shot title
+tap text=はじめる
+wait 800
+shot goals
+tap [data-a=setGoal]
+wait 800
+shot plan
+tap text=この週を始める
+wait 400
+tap [data-a=speed][data-v="4"]
+wait 5000
+shot week
+expect !document.body.innerText.includes('undefined') && !document.body.innerText.includes('NaN')
+reload
+shot reloaded
+tap text=つづきから
+wait 800
+shot resumed
+expect document.body.innerText.includes('第1週') && document.body.innerText.includes('物流ドライバー')
